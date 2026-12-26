@@ -1,0 +1,187 @@
+[
+ {
+  "name": "Femme cyberpunk",
+  "file": "assets/persos/perso_01.glb",
+  "thumb": "assets/thumbs/perso_01.jpg"
+ },
+ {
+  "name": "Soldat crâne",
+  "file": "assets/persos/perso_02.glb",
+  "thumb": "assets/thumbs/perso_02.jpg"
+ },
+ {
+  "name": "Tireur cagoule bleue",
+  "file": "assets/persos/perso_03.glb",
+  "thumb": "assets/thumbs/perso_03.jpg"
+ },
+ {
+  "name": "Femme combinaison",
+  "file": "assets/persos/perso_04.glb",
+  "thumb": "assets/thumbs/perso_04.jpg"
+ },
+ {
+  "name": "Homme cheveux violets",
+  "file": "assets/persos/perso_05.glb",
+  "thumb": "assets/thumbs/perso_05.jpg"
+ },
+ {
+  "name": "Spectre vert",
+  "file": "assets/persos/perso_06.glb",
+  "thumb": "assets/thumbs/perso_06.jpg"
+ },
+ {
+  "name": "Soldat squelette",
+  "file": "assets/persos/perso_07.glb",
+  "thumb": "assets/thumbs/perso_07.jpg"
+ },
+ {
+  "name": "Femme ourson",
+  "file": "assets/persos/perso_08.glb",
+  "thumb": "assets/thumbs/perso_08.jpg"
+ },
+ {
+  "name": "Guerriere rouge",
+  "file": "assets/persos/perso_09.glb",
+  "thumb": "assets/thumbs/perso_09.jpg"
+ },
+ {
+  "name": "Homme veste jaune",
+  "file": "assets/persos/perso_10.glb",
+  "thumb": "assets/thumbs/perso_10.jpg"
+ },
+ {
+  "name": "Soldat blindé rouge",
+  "file": "assets/persos/perso_11.glb",
+  "thumb": "assets/thumbs/perso_11.jpg"
+ },
+ {
+  "name": "Femme jupe bleue",
+  "file": "assets/persos/perso_12.glb",
+  "thumb": "assets/thumbs/perso_12.jpg"
+ },
+ {
+  "name": "Femme soldat",
+  "file": "assets/persos/perso_13.glb",
+  "thumb": "assets/thumbs/perso_13.jpg"
+ },
+ {
+  "name": "Femme tactique",
+  "file": "assets/persos/perso_14.glb",
+  "thumb": "assets/thumbs/perso_14.jpg"
+ },
+ {
+  "name": "Femme sirène",
+  "file": "assets/persos/perso_15.glb",
+  "thumb": "assets/thumbs/perso_15.jpg"
+ },
+ {
+  "name": "Femme sniper",
+  "file": "assets/persos/perso_16.glb",
+  "thumb": "assets/thumbs/perso_16.jpg"
+ },
+ {
+  "name": "Femme rue",
+  "file": "assets/persos/perso_17.glb",
+  "thumb": "assets/thumbs/perso_17.jpg"
+ },
+ {
+  "name": "Femme soldat 2",
+  "file": "assets/persos/perso_18.glb",
+  "thumb": "assets/thumbs/perso_18.jpg"
+ },
+ {
+  "name": "Soldat désert",
+  "file": "assets/persos/perso_19.glb",
+  "thumb": "assets/thumbs/perso_19.jpg"
+ },
+ {
+  "name": "Soldat neige",
+  "file": "assets/persos/perso_20.glb",
+  "thumb": "assets/thumbs/perso_20.jpg"
+ },
+ {
+  "name": "Femme cyber",
+  "file": "assets/persos/perso_21.glb",
+  "thumb": "assets/thumbs/perso_21.jpg"
+ },
+ {
+  "name": "Homme gaz",
+  "file": "assets/persos/perso_22.glb",
+  "thumb": "assets/thumbs/perso_22.jpg"
+ },
+ {
+  "name": "Soldat futuriste blanc",
+  "file": "assets/persos/perso_23.glb",
+  "thumb": "assets/thumbs/perso_23.jpg"
+ },
+ {
+  "name": "Femme médecin",
+  "file": "assets/persos/perso_24.glb",
+  "thumb": "assets/thumbs/perso_24.jpg"
+ },
+ {
+  "name": "Homme motard",
+  "file": "assets/persos/perso_25.glb",
+  "thumb": "assets/thumbs/perso_25.jpg"
+ },
+ {
+  "name": "Femme kimono",
+  "file": "assets/persos/perso_26.glb",
+  "thumb": "assets/thumbs/perso_26.jpg"
+ },
+ {
+  "name": "Soldat lourd",
+  "file": "assets/persos/perso_27.glb",
+  "thumb": "assets/thumbs/perso_27.jpg"
+ },
+ {
+  "name": "Femme punk",
+  "file": "assets/persos/perso_28.glb",
+  "thumb": "assets/thumbs/perso_28.jpg"
+ },
+ {
+  "name": "Vétéran",
+  "file": "assets/persos/perso_29.glb",
+  "thumb": "assets/thumbs/perso_29.jpg"
+ },
+ {
+  "name": "Femme sport",
+  "file": "assets/persos/perso_30.glb",
+  "thumb": "assets/thumbs/perso_30.jpg"
+ },
+ {
+  "name": "Homme agent",
+  "file": "assets/persos/perso_31.glb",
+  "thumb": "assets/thumbs/perso_31.jpg"
+ },
+ {
+  "name": "Femme pilote",
+  "file": "assets/persos/perso_32.glb",
+  "thumb": "assets/thumbs/perso_32.jpg"
+ },
+ {
+  "name": "Homme civil",
+  "file": "assets/persos/perso_33.glb",
+  "thumb": "assets/thumbs/perso_33.jpg"
+ },
+ {
+  "name": "Femme louve",
+  "file": "assets/persos/perso_34.glb",
+  "thumb": "assets/thumbs/perso_34.jpg"
+ },
+ {
+  "name": "Soldat nuit",
+  "file": "assets/persos/perso_35.glb",
+  "thumb": "assets/thumbs/perso_35.jpg"
+ },
+ {
+  "name": "Femme ange",
+  "file": "assets/persos/perso_36.glb",
+  "thumb": "assets/thumbs/perso_36.jpg"
+ },
+ {
+  "name": "Femme tactique (bonus)",
+  "file": "assets/persos/perso_37.glb",
+  "thumb": "assets/thumbs/perso_37.jpg"
+ }
+]

@@ -204,6 +204,7 @@ window.__ERRS=[]; window.addEventListener('error',e=>window.__ERRS.push(String(e
 
 /* ================= CONSTANTES ================= */
 const MAP_URL='assets/carte.glb', BOT_URL='assets/bot_assaut.glb';
+const BOT_FILES=['assets/bot_assaut.glb','assets/bot_recue.glb','assets/bot_eclaireur.glb','assets/bot_lourd.glb','assets/bot_assaut.glb'];
 const WEAPON_FILES={rifle:'assets/arme_fusil.glb',pistol:'assets/arme_pistolet.glb',sniper:'assets/arme_sniper.glb'};
 const SPAWNS=[[294,-1000],[294,-870],[840,-711],[760,-20],[616,-20],[294,-20],[20,-270],[1000,-270]];
 const PLAYER_SPAWN={x:840,z:-711,yaw:46*Math.PI/180,pitch:4*Math.PI/180};
@@ -527,7 +528,9 @@ let viewMode='tp'; // 'tp' = 3e personne (corps visible) | 'fp' = 1re personne
 let playerBody=null;
 const tpGuns={};
 const camSmooth=V3(PLAYER_SPAWN.x+4,2,PLAYER_SPAWN.z+4);
-const CHAR_FWD=-Math.PI/2; // les persos regardent vers +X à l'origine (calibré visuellement)
+const CHAR_FWD=Math.PI; // modèle face +Z fichier -> avant gameplay (-sin yaw,-cos yaw) : CF=PI (était -PI/2 = personnage de travers)
+const AIM_QDEF={RightArm:[-0.4704,0.1225,0.3176,0.8142],RightForeArm:[-0.0143,0.9104,-0.0039,0.4135],LeftArm:[-0.1347,-0.5067,-0.4417,0.728],LeftForeArm:[-0.0001,-0.9382,0.0028,0.346],Chest:[0.0885,-0.0037,0.0219,0.9958],Spine2:[-0.0371,0.0052,-0.0003,0.9993]};
+const AIM_QUATS={}; for(const bn in AIM_QDEF){ const q=AIM_QDEF[bn]; AIM_QUATS[bn]=new THREE.Quaternion(q[0],q[1],q[2],q[3]); }
 function findClipsP(gltf){
   const c=animsByAction(gltf);
   const find=w=>gltf.animations.find(a=>a.name.toLowerCase().includes(w));
@@ -553,8 +556,10 @@ async function loadPlayerCharacter(entry){
   root.position.copy(player.pos); root.rotation.y=player.yaw;
   gltf.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=false; } });
   scene.add(root);
-  playerBody={root, model:gltf.scene, mixer:new THREE.AnimationMixer(gltf.scene), clips:findClipsP(gltf), curAnim:null, curAction:null, lockUntil:0, entry};
-  for(const id in tpGuns) root.add(tpGuns[id].wrap);
+  playerBody={root, model:gltf.scene, mixer:new THREE.AnimationMixer(gltf.scene), clips:findClipsP(gltf), curAnim:null, curAction:null, lockUntil:0, entry, aimW:0, aimBones:{}, aimQuats:AIM_QUATS};
+  for(const bn in AIM_QUATS){ const b=gltf.scene.getObjectByName(bn); if(b) playerBody.aimBones[bn]=b; }
+  const handBone=gltf.scene.getObjectByName('RightHand');
+  for(const id in tpGuns){ if(handBone) handBone.add(tpGuns[id].wrap); else root.add(tpGuns[id].wrap); }
   setPlayerAnim('idle',true);
   applyViewMode();
 }
@@ -564,8 +569,8 @@ function setupTPGun(id,gltf){
   const model=gltf.scene; // canon +Z tel quel (devant du personnage)
   wrap.add(model);
   wrap.scale.setScalar(def.scale/1.8);
-  wrap.position.set(0.20,0.78,0.24);
-  wrap.rotation.y=-0.06;
+  wrap.position.set(0,-0.02,0.01);
+  wrap.rotation.set(0,Math.PI,0); // main droite, canon vers l'avant (calibré capture diag)
   wrap.visible=false;
   model.traverse(o=>{ if(o.isMesh) o.castShadow=false; });
   const muzzle=findNode(model,'Muzzle')||model;
@@ -595,15 +600,24 @@ function updatePlayerBody(dt,t){
   const firing=input.fireMouse||input.touchFire;
   let targetYaw=root.rotation.y;
   if(firing||isADS()) targetYaw=player.yaw;
-  else if(sp>0.6) targetYaw=Math.atan2(player.vel.x,player.vel.z);
+  else if(sp>0.6) targetYaw=Math.atan2(-player.vel.x,-player.vel.z); // racine: avant modèle = (-sin,-cos) du yaw racine
   let dy=targetYaw-root.rotation.y;
   while(dy>Math.PI)dy-=2*Math.PI; while(dy<-Math.PI)dy+=2*Math.PI;
   root.rotation.y+=dy*Math.min(1,dt*10);
+  { // pose de visée TP : on garde l'arme en main, bras alignés sur la visée
+    const aimTarget=(viewMode==='tp'&&player.alive)?((isADS()||firing)?1:0.85):0;
+    playerBody.aimW+=(aimTarget-playerBody.aimW)*Math.min(1,dt*9);
+    if(playerBody.aimBones&&playerBody.aimW>0.001){
+      for(const bn in playerBody.aimBones){ const b=playerBody.aimBones[bn]; if(b) b.quaternion.slerp(playerBody.aimQuats[bn],playerBody.aimW); }
+    }
+  }
   if(t<playerBody.lockUntil) return;
   if(!player.alive){ if(playerBody.clips.death) setPlayerAnim('death'); }
-  else if(sp>7.5&&playerBody.clips.run) setPlayerAnim('run');
+  else if(input.sprint&&sp>0.6&&playerBody.clips.run) setPlayerAnim('run');
   else if(sp>0.6) setPlayerAnim(playerBody.clips.walk?'walk':'run');
   else setPlayerAnim('idle');
+  if(player.alive&&sp>0.6&&playerBody.curAction){ const des=playerBody.curAnim==='run'?2.83:1.91; playerBody.curAction.timeScale=clamp(sp/des,0.55,2.8); }
+  else if(playerBody.curAction) playerBody.curAction.timeScale=1;
 }
 
 function cur(){ return weapons[curWeapon]; }
@@ -672,6 +686,7 @@ function animsByAction(gltf){
   const find=(...words)=>gltf.animations.find(a=>{ const n=a.name.toLowerCase(); return words.some(w=>n.includes(w)); });
   out.idle=find('idle','standing','breathing')||gltf.animations[0];
   out.run=find('running','run','walking','walk','moving')||out.idle;
+  out.walk=find('walking','walk')||out.run;
   out.shoot=find('shoot','fire','attack');
   out.death=find('death','die','falling','dead');
   return out;
@@ -732,9 +747,20 @@ function setupBot(i,gltf){
     spawn:new THREE.Vector3(spawn[0],0,spawn[1]), wp:null, waitT:0, shootT:rand(0.8,1.8),
     strafeDir:1, strafeT:0, state:'patrol', animLockUntil:0, deathT:0, respawnAt:0, flashT:0 };
   bots.push(bot); makeTag(bot);
-  // flash de bouche du bot (sprite local, avant +Z)
-  const f=new THREE.Sprite(new THREE.SpriteMaterial({map:flashTex,color:0xffb27a,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
-  f.scale.setScalar(0.55); f.position.set(0,1.62,0.55); f.visible=false; wrap.add(f); bot.flash=f;
+  // arme du bot dans la main droite (clone du fusil joueur, flash au bout du canon)
+  bot.flash=null; bot.muzzle=null;
+  if(weapons.rifle){
+    const gw=new THREE.Group();
+    const gm=weapons.rifle.model.clone(true);
+    gm.rotation.set(0,0,0);
+    gw.add(gm); gw.scale.setScalar(weapons.rifle.def.scale/0.9);
+    let mz=null, fl=null;
+    gm.traverse(o=>{ if(o.name==='Muzzle') mz=o; if(o.isSprite) fl=o; });
+    if(fl) fl.visible=false;
+    const hand=gltf.scene.getObjectByName('RightHand');
+    if(hand) hand.add(gw);
+    bot.muzzle=mz; bot.flash=fl;
+  }
   setBotAnim(bot,'idle');
   return bot;
 }
@@ -776,7 +802,7 @@ function updateBot(bot,dt,t){
   const chest=V3(p.x,p.y+1.45,p.z), pChest=V3(player.pos.x,player.pos.y+1.35,player.pos.z);
   const seePlayer=player.alive&&mode==='playing'&&dist<82&&!losBlocked(chest,pChest);
   // animation temporaire de tir
-  const locomotion=()=>{ if(t<bot.animLockUntil) return; setBotAnim(bot,dist>20||bot.state==='patrol'?'run':'run'); };
+  const locomotion=()=>{ if(t<bot.animLockUntil) return; setBotAnim(bot,'run'); };
   if(seePlayer){
     bot.state='combat';
     bot.root.rotation.y=bot.yaw;
@@ -787,7 +813,7 @@ function updateBot(bot,dt,t){
     let mx=rightx*bot.strafeDir*0.85, mz=rightz*bot.strafeDir*0.85;
     if(dist>27){ mx+=fwdx*1.1; mz+=fwdz*1.1; }
     else if(dist<9){ mx-=fwdx*0.8; mz-=fwdz*0.8; }
-    botMove(bot,mx,mz,4.4,dt,true);
+    botMove(bot,mx,mz,3.15,dt,true); // course bot conçue: 3.50 x 0.9 (échelle wrap)
     locomotion();
     // tir
     bot.shootT-=dt;
@@ -803,17 +829,17 @@ function updateBot(bot,dt,t){
     if(bot.wp){
       const wx=bot.wp.x-p.x, wz=bot.wp.z-p.z, wd=Math.hypot(wx,wz);
       if(wd<1.2){ bot.wp=null; bot.waitT=rand(1,3); setBotAnim(bot,'idle'); }
-      else { botMove(bot,wx,wz,3.1,dt,false); if(t>=bot.animLockUntil) setBotAnim(bot,'run'); }
+      else { botMove(bot,wx,wz,1.55,dt,false); if(t>=bot.animLockUntil) setBotAnim(bot,bot.clips.walk?'walk':'run'); } // marche conçue: 1.71 x 0.9
     }
   }
-  if(bot.flash.visible){ bot.flashT-=dt; if(bot.flashT<=0) bot.flash.visible=false; }
+  if(bot.flash&&bot.flash.visible){ bot.flashT-=dt; if(bot.flashT<=0) bot.flash.visible=false; }
 }
 function botShoot(bot,dist,t){
   const p=bot.root.position;
-  const from=V3(p.x,p.y+1.5,p.z).add(V3(Math.sin(bot.yaw),0,Math.cos(bot.yaw)).multiplyScalar(0.55));
+  const from=bot.muzzle?bot.muzzle.getWorldPosition(new THREE.Vector3()):V3(p.x,p.y+1.5,p.z).add(V3(Math.sin(bot.yaw),0,Math.cos(bot.yaw)).multiplyScalar(0.55));
   const speed=Math.hypot(player.vel.x,player.vel.z);
-  let pHit=clamp(0.9-dist*0.009-(speed>6.2?0.16:0),0.16,0.82);
-  if(isADS()&&speed>5) pHit+=0.06;
+  let pHit=clamp(0.9-dist*0.009-(speed>5.5?0.16:0),0.16,0.82);
+  if(isADS()&&speed>2.0) pHit+=0.06;
   const target=V3(player.pos.x,player.pos.y+1.3,player.pos.z);
   let end;
   if(Math.random()<pHit){
@@ -827,7 +853,7 @@ function botShoot(bot,dist,t){
     if(tw<len) end=from.clone().add(dir.multiplyScalar(tw));
   }
   spawnTracer(from,end,0xff7a5e,0.02);
-  bot.flash.visible=true; bot.flashT=0.06; bot.flash.material.rotation=rand(0,6.28);
+  if(bot.flash){ bot.flash.visible=true; bot.flashT=0.06; bot.flash.material.rotation=rand(0,6.28); }
   botMuzzleFlash(bot,from);
   Snd.shot('rifle',dist);
 }
@@ -954,7 +980,7 @@ function stepPlayer(dt){
   const analog=clamp(wl,0,1); // joystick analogique : mi-course = mi-vitesse, à fond = sprint
   if(wl>0.001){ wx/=wl; wz/=wl; }
   const ads=isADS();
-  const maxSpeed=ads?4.1:(input.sprint?10.8:6.9);
+  const maxSpeed=ads?2.4:(input.sprint?6.8:3.8); // calées sur les foulées des clips (anti-glissement)
   const tx=wx*maxSpeed*analog;
   const tz=wz*maxSpeed*analog;
   const rate=player.grounded?13:2.2;
@@ -1139,7 +1165,7 @@ async function loadAll(){
   weapons.rifle.wrap.visible=true;
   for(const id of ORDER){ const g2=await loader.loadAsync(WEAPON_FILES[id]); setupTPGun(id,g2); }
   lt.textContent='Placement des 5 bots…';
-  for(let i=0;i<5;i++){ const g=await loader.loadAsync(BOT_URL); setupBot(i,g); }
+  for(let i=0;i<5;i++){ const g=await loader.loadAsync(BOT_FILES[i]||BOT_URL); setupBot(i,g); }
   initEffects();
 }
 function perfT(){ return performance.now()/1000; }
@@ -1255,7 +1281,7 @@ function loop(){
   }
   if((playingNow||mode==='menu'||mode==='dead')&&!paused){
     for(const bot of bots){ updateBot(bot,dt,now); bot.mixer.update(dt); }
-    if(playerBody){ updatePlayerBody(dt,now); playerBody.mixer.update(dt); }
+    if(playerBody){ playerBody.mixer.update(dt); updatePlayerBody(dt,now); }
   }
   if(playingNow&&!paused) updateWeapon(dt,now);
   updateEffects(dt);
@@ -1321,7 +1347,7 @@ window.__GAME__={
     pos:[+player.pos.x.toFixed(2),+player.pos.y.toFixed(2),+player.pos.z.toFixed(2)],
     vel:[+player.vel.x.toFixed(2),+player.vel.y.toFixed(2),+player.vel.z.toFixed(2)],
     grounded:player.grounded, yawDeg:+(player.yaw/DEG).toFixed(1), pitchDeg:+(player.pitch/DEG).toFixed(1),
-    viewMode, charName:playerBody?playerBody.entry.name:null, charIndex:selIndex, speed:+Math.hypot(player.vel.x,player.vel.z).toFixed(2),
+    viewMode, aimW:playerBody?+playerBody.aimW.toFixed(2):-1, rootYawDeg:playerBody?+(playerBody.root.rotation.y/DEG).toFixed(1):-99, modelFwd:(()=>{ if(!playerBody) return null; const v=new THREE.Vector3(); playerBody.model.getWorldDirection(v); return [+v.x.toFixed(2),+v.z.toFixed(2)]; })(), aimBones:playerBody?Object.keys(playerBody.aimBones||{}).length:-1, handY:(()=>{ const b=playerBody&&playerBody.aimBones&&(playerBody.model.getObjectByName('RightHand')); if(!b) return -9; const v=new THREE.Vector3(); b.getWorldPosition(v); return +v.y.toFixed(2); })(), rArmQ:(()=>{ const b=playerBody&&playerBody.aimBones&&playerBody.aimBones.RightArm; return b?+b.quaternion.x.toFixed(3):-9; })(), curAnim:playerBody?playerBody.curAnim:null, charName:playerBody?playerBody.entry.name:null, charIndex:selIndex, speed:+Math.hypot(player.vel.x,player.vel.z).toFixed(2),
     botDists:bots.map(b=>Math.round(Math.hypot(b.root.position.x-player.pos.x,b.root.position.z-player.pos.z))),
     weapon:curWeapon, mag:cur()?cur().mag:-1, reserve:cur()?cur().reserve:-1, kills,
     bots:bots.map(b=>({name:b.name,alive:b.alive,hp:Math.round(b.hp),pos:[+b.root.position.x.toFixed(1),+b.root.position.z.toFixed(1)],state:b.state})) }),
